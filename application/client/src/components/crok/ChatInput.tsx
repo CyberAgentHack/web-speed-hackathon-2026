@@ -1,5 +1,4 @@
-import Bluebird from "bluebird";
-import kuromoji, { type Tokenizer, type IpadicFeatures } from "kuromoji";
+import type { Tokenizer, IpadicFeatures } from "kuromoji";
 import {
   useEffect,
   useLayoutEffect,
@@ -16,6 +15,20 @@ import {
   filterSuggestionsBM25,
 } from "@web-speed-hackathon-2026/client/src/utils/bm25_search";
 import { fetchJSON } from "@web-speed-hackathon-2026/client/src/utils/fetchers";
+
+// kuromojiを動的インポートでロード（バンドルサイズ削減）
+async function buildTokenizer(): Promise<Tokenizer<IpadicFeatures>> {
+  const kuromoji = await import("kuromoji");
+  return new Promise((resolve, reject) => {
+    kuromoji.default.builder({ dicPath: "/dicts" }).build((err, tokenizer) => {
+      if (err) {
+        reject(err);
+      } else {
+        resolve(tokenizer);
+      }
+    });
+  });
+}
 
 interface Props {
   isStreaming: boolean;
@@ -97,8 +110,7 @@ export const ChatInput = ({ isStreaming, onSendMessage }: Props) => {
     let mounted = true;
 
     const init = async () => {
-      const builder = Bluebird.promisifyAll(kuromoji.builder({ dicPath: "/dicts" }));
-      const nextTokenizer = await builder.buildAsync();
+      const nextTokenizer = await buildTokenizer();
       if (mounted) {
         setTokenizer(nextTokenizer);
       }
