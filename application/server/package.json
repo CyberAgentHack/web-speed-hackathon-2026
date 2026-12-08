@@ -28,7 +28,7 @@
     "sqlite3": "5.1.7",
     "tsx": "4.20.6",
     "uuid": "13.0.0",
-    "ws": "8.18.3"
+    "ws": "8.23.0"
   },
   "devDependencies": {
     "@faker-js/faker": "10.2.0",
